@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#1e50b4"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="StrongCarla"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<title>StrongCarla</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface2: #eef1f6;
+  --border: rgba(30,80,180,0.1);
+  --border2: rgba(30,80,180,0.18);
+  --text: #0f2255;
+  --muted: rgba(15,34,85,0.45);
+  --accent: #1e50b4;
+  --accent2: #2e7dd1;
+  --accent3: #4fa8e8;
+  --danger: #d93025;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:16px;overflow:hidden}
+body{display:flex;flex-direction:column}
+
+/* HEADER */
+.header{padding:calc(var(--safe-top) + 16px) 20px 0;flex-shrink:0}
+.header-inner{display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.wordmark{font-family:'DM Serif Display',serif;font-size:26px;letter-spacing:-0.5px}
+.wordmark span{color:var(--accent)}
+.date-pill{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:5px 12px}
+
+/* SCROLL AREA */
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px}
+.scroll::-webkit-scrollbar{display:none}
+
+/* NAV */
+.nav{flex-shrink:0;padding:8px 16px calc(var(--safe-bot) + 12px);display:flex;gap:6px;background:var(--bg);border-top:1px solid var(--border)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:none;background:none;color:var(--muted);cursor:pointer;border-radius:var(--radius-sm);transition:all 0.2s;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:500;letter-spacing:0.3px}
+.nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn.active{color:var(--accent);background:rgba(30,80,180,0.08)}
+
+/* SECTIONS */
+.section{display:none;padding:20px 0 32px}
+.section.active{display:block}
+
+/* DATE NAV */
+.date-nav{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.date-nav button{width:36px;height:36px;border:1px solid var(--border2);border-radius:50%;background:var(--surface);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:background 0.15s}
+.date-nav button:hover{background:var(--surface2)}
+.date-nav .dlabel{flex:1;text-align:center;font-family:'DM Mono',monospace;font-size:13px;color:var(--muted)}
+
+/* GOALS BANNER */
+.goals-banner{background:linear-gradient(135deg,rgba(30,80,180,0.06),rgba(46,125,209,0.04));border:1px solid rgba(30,80,180,0.15);border-radius:var(--radius);padding:16px;margin-bottom:20px}
+.goals-banner-title{font-size:11px;font-weight:500;letter-spacing:0.8px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.goals-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.goal-item{display:flex;flex-direction:column;gap:2px}
+.goal-val{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;color:var(--text)}
+.goal-lbl{font-size:11px;color:var(--muted)}
+
+/* METRICS ROW */
+.metrics-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;position:relative;overflow:hidden}
+.metric-card::after{content:'';position:absolute;bottom:0;left:0;height:3px;border-radius:0 0 0 var(--radius);transition:width 0.4s ease}
+.metric-card.protein::after{background:#1e50b4;width:var(--pct,0%)}
+.metric-card.fiber::after{background:#2e7dd1;width:var(--pct,0%)}
+.metric-card.calories::after{background:#4fa8e8;width:var(--pct,0%)}
+.metric-num{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;line-height:1}
+.metric-goal{font-size:11px;color:var(--muted);margin-top:4px}
+.metric-lbl{font-size:11px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.metric-pct{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);position:absolute;top:14px;right:14px}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.card-title{font-size:12px;font-weight:500;letter-spacing:0.6px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+
+/* FORM */
+.form-group{margin-bottom:12px}
+.form-label{font-size:12px;color:var(--muted);margin-bottom:6px;display:block;font-weight:500}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;appearance:none;-webkit-appearance:none;transition:border-color 0.15s}
+input:focus,select:focus,textarea:focus{border-color:rgba(200,240,96,0.4)}
+textarea{height:72px;resize:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(240,237,232,0.4)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{width:100%;padding:13px;background:var(--accent);border:none;border-radius:var(--radius-sm);color:#ffffff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:opacity 0.15s,transform 0.1s}
+.btn:active{opacity:0.85;transform:scale(0.99)}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border2)}
+
+/* LOG ITEMS */
+.log-item{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border)}
+.log-item:last-child{border-bottom:none}
+.log-name{font-size:14px;font-weight:500;margin-bottom:4px}
+.log-tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-family:'DM Mono',monospace;font-size:10px;padding:3px 8px;border-radius:20px;font-weight:500}
+.tag-green{background:rgba(30,80,180,0.1);color:#1e50b4}
+.tag-teal{background:rgba(46,125,209,0.1);color:#2e7dd1}
+.tag-orange{background:rgba(79,168,232,0.12);color:#2e7dd1}
+.tag-gray{background:var(--surface2);color:var(--muted)}
+.log-time{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:4px}
+.del{background:none;border:none;color:var(--muted);cursor:pointer;padding:4px;font-size:18px;line-height:1;transition:color 0.15s}
+.del:hover{color:var(--danger)}
+.empty{text-align:center;padding:24px;color:var(--muted);font-size:14px;font-style:italic}
+
+/* WORKOUT METRICS */
+.wo-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px}
+.wo-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center}
+.wo-stat-num{font-family:'DM Mono',monospace;font-size:20px;font-weight:500}
+.wo-stat-lbl{font-size:10px;color:var(--muted);margin-top:3px;font-weight:500;letter-spacing:0.4px;text-transform:uppercase}
+
+/* HISTORY CHARTS */
+.chart-section{margin-bottom:20px}
+.chart-label{font-size:12px;font-weight:500;letter-spacing:0.6px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.chart-wrap{position:relative;width:100%;height:140px}
+.mini-bars{display:flex;align-items:flex-end;gap:4px;height:100px;margin-bottom:6px}
+.mini-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mini-bar{width:100%;border-radius:4px 4px 0 0;min-height:3px;transition:height 0.3s ease}
+.mini-bar-day{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)}
+.mini-bar-val{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)}
+
+/* PROFILE/GOALS */
+.profile-section{margin-bottom:20px}
+.profile-header{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#1e50b4,#4fa8e8);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.profile-name{font-family:'DM Serif Display',serif;font-size:22px;line-height:1.1}
+.profile-sub{font-size:12px;color:var(--muted);margin-top:3px}
+
+.rec-box{background:linear-gradient(135deg,rgba(30,80,180,0.06),rgba(46,125,209,0.04));border:1px solid rgba(30,80,180,0.12);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.rec-title{font-size:11px;font-weight:500;letter-spacing:0.7px;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.rec-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+.rec-row:last-child{border-bottom:none}
+.rec-name{font-size:13px;color:var(--muted)}
+.rec-val{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--text)}
+
+.week-plan{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px}
+.day-dot{display:flex;flex-direction:column;align-items:center;gap:4px}
+.day-dot-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:1px solid var(--border2)}
+.day-dot-circle.strength{background:rgba(30,80,180,0.1);border-color:rgba(30,80,180,0.25)}
+.day-dot-circle.yoga{background:rgba(46,125,209,0.1);border-color:rgba(46,125,209,0.25)}
+.day-dot-circle.cardio{background:rgba(79,168,232,0.12);border-color:rgba(79,168,232,0.3)}
+.day-dot-circle.rest{background:var(--surface2)}
+.day-dot-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)}
+
+/* INSTALL BANNER */
+.install-banner{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:16px;margin-bottom:20px;display:none}
+.install-banner.show{display:block}
+.install-banner-title{font-weight:500;margin-bottom:4px;font-size:14px}
+.install-banner-sub{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5}
+.install-steps{font-size:12px;color:var(--muted);line-height:2;margin-bottom:12px}
+.install-steps strong{color:var(--text)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="wordmark">Strong<span>Carla</span></div>
+    <div class="date-pill" id="today-pill"></div>
+  </div>
+</div>
+
+<div class="scroll" id="main-scroll">
+
+  <!-- NUTRITION TAB -->
+  <div id="tab-nutrition" class="section active">
+    <div class="date-nav">
+      <button onclick="changeDay(-1)">‹</button>
+      <span class="dlabel" id="date-label">Today</span>
+      <button onclick="changeDay(1)">›</button>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-card protein" id="mc-protein">
+        <div class="metric-lbl">Protein</div>
+        <div class="metric-num" id="mv-protein">0g</div>
+        <div class="metric-goal" id="mg-protein">of 140g</div>
+        <div class="metric-pct" id="mp-protein">0%</div>
+      </div>
+      <div class="metric-card fiber" id="mc-fiber">
+        <div class="metric-lbl">Fiber</div>
+        <div class="metric-num" id="mv-fiber">0g</div>
+        <div class="metric-goal" id="mg-fiber">of 25g</div>
+        <div class="metric-pct" id="mp-fiber">0%</div>
+      </div>
+      <div class="metric-card calories" id="mc-cal" style="grid-column:span 2">
+        <div class="metric-lbl">Calories</div>
+        <div style="display:flex;align-items:baseline;gap:8px">
+          <div class="metric-num" id="mv-cal">0</div>
+          <div class="metric-goal" id="mg-cal">of 2,100 kcal</div>
+        </div>
+        <div class="metric-pct" id="mp-cal">0%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Log a meal</div>
+      <div class="form-group">
+        <label class="form-label">Describe what you ate</label>
+        <textarea id="f-desc" placeholder="e.g. 2 scrambled eggs, whole wheat toast, black coffee&#10;or: grilled chicken breast with brown rice and broccoli" style="height:80px"></textarea>
+      </div>
+      <button class="btn" id="analyze-btn" onclick="analyzeMeal()">Analyze with AI ✦</button>
+
+      <div id="analysis-result" style="display:none;margin-top:14px">
+        <div style="font-size:11px;font-weight:500;letter-spacing:0.6px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Estimated nutrition</div>
+        <div class="row3" style="margin-bottom:12px">
+          <div class="form-group">
+            <label class="form-label">Protein (g)</label>
+            <input type="number" id="f-protein" placeholder="0" min="0"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fiber (g)</label>
+            <input type="number" id="f-fiber" placeholder="0" min="0"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Calories</label>
+            <input type="number" id="f-cal" placeholder="0" min="0"/>
+          </div>
+        </div>
+        <div id="f-breakdown" style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px;padding:10px;background:var(--surface2);border-radius:var(--radius-sm)"></div>
+        <button class="btn" onclick="logMeal()">Log this meal</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Today's meals</div>
+      <div id="meal-list"><div class="empty">Nothing logged yet — add your first meal above</div></div>
+    </div>
+  </div>
+
+  <!-- WORKOUTS TAB -->
+  <div id="tab-workouts" class="section">
+    <div class="date-nav">
+      <button onclick="changeDay(-1)">‹</button>
+      <span class="dlabel" id="date-label-w">Today</span>
+      <button onclick="changeDay(1)">›</button>
+    </div>
+
+    <div class="wo-summary">
+      <div class="wo-stat"><div class="wo-stat-num" id="ws-count">0</div><div class="wo-stat-lbl">Sessions</div></div>
+      <div class="wo-stat"><div class="wo-stat-num" id="ws-mins">0</div><div class="wo-stat-lbl">Minutes</div></div>
+      <div class="wo-stat"><div class="wo-stat-num" id="ws-steps">—</div><div class="wo-stat-lbl">Steps</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Log a workout</div>
+      <div class="form-group">
+        <label class="form-label">Workout name</label>
+        <input type="text" id="w-name" placeholder="e.g. Heavy upper body"/>
+      </div>
+      <div class="row2">
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select id="w-type">
+            <option value="strength">💪 Strength</option>
+            <option value="yoga">🧘 Power yoga</option>
+            <option value="cardio">🏃 Cardio</option>
+            <option value="walk">🚶 Walk</option>
+            <option value="other">⚡ Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Duration (min)</label>
+          <input type="number" id="w-dur" placeholder="45" min="1"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Steps today (optional)</label>
+        <input type="number" id="w-steps" placeholder="7000" min="0"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea id="w-notes" placeholder="Sets, reps, weights, how it felt..."></textarea>
+      </div>
+      <button class="btn" onclick="logWorkout()">Add workout</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Today's workouts</div>
+      <div id="workout-list"><div class="empty">Nothing logged yet — add your first workout above</div></div>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div id="tab-history" class="section">
+    <div class="card">
+      <div class="card-title">Protein — last 7 days</div>
+      <div id="chart-protein"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Fiber — last 7 days</div>
+      <div id="chart-fiber"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Workout minutes — last 7 days</div>
+      <div id="chart-workouts"></div>
+    </div>
+    <div style="text-align:center;padding:8px 0 0">
+      <button class="btn btn-ghost" onclick="clearAllData()" style="width:auto;padding:10px 24px;font-size:13px">Clear all data</button>
+    </div>
+  </div>
+
+  <!-- PROFILE TAB -->
+  <div id="tab-profile" class="section">
+    <div class="install-banner" id="install-banner">
+      <div class="install-banner-title">Install on your phone</div>
+      <div class="install-banner-sub">Add StrongCarla to your home screen for quick access, even offline.</div>
+      <div class="install-steps">
+        <strong>iOS Safari:</strong> tap the Share button → "Add to Home Screen"<br>
+        <strong>Android Chrome:</strong> tap the menu → "Add to Home Screen" or "Install app"
+      </div>
+      <button class="btn" id="install-btn" onclick="triggerInstall()" style="display:none">Install app</button>
+    </div>
+
+    <div class="profile-header">
+      <div class="avatar">⚡</div>
+      <div>
+        <div class="profile-name">Carla's Profile</div>
+        <div class="profile-sub">45F · 160 lbs · Active</div>
+      </div>
+    </div>
+
+    <div class="rec-box">
+      <div class="rec-title">Your recommended daily goals</div>
+      <div class="rec-row"><span class="rec-name">Protein</span><span class="rec-val">130–145g</span></div>
+      <div class="rec-row"><span class="rec-name">Fiber</span><span class="rec-val">25g</span></div>
+      <div class="rec-row"><span class="rec-name">Calories (maintenance)</span><span class="rec-val">2,050–2,200 kcal</span></div>
+      <div class="rec-row"><span class="rec-name">Water</span><span class="rec-val">~91 oz / 2.7L</span></div>
+      <div class="rec-row"><span class="rec-name">Daily steps</span><span class="rec-val">7,000+</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Why these numbers?</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:10px">At 45, maintaining and building muscle requires more protein than average — around 0.8–0.9g per pound. Heavy lifting 2x/week plus active yoga and cardio puts your TDEE around 2,050–2,200 kcal.</p>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">Fiber supports hormone balance and gut health. Hitting protein first will naturally keep you fueled for those heavy lifts.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your weekly plan</div>
+      <div class="week-plan" id="week-plan"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+        <span style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:rgba(30,80,180,0.5);display:inline-block"></span>Strength</span>
+        <span style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:rgba(46,125,209,0.5);display:inline-block"></span>Yoga</span>
+        <span style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:rgba(79,168,232,0.5);display:inline-block"></span>Cardio</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Adjust goals</div>
+      <div class="row3">
+        <div class="form-group">
+          <label class="form-label">Protein (g)</label>
+          <input type="number" id="g-protein" value="140" min="0" onchange="saveGoals()"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fiber (g)</label>
+          <input type="number" id="g-fiber" value="25" min="0" onchange="saveGoals()"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Calories</label>
+          <input type="number" id="g-cal" value="2100" min="0" onchange="saveGoals()"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end scroll -->
+
+<!-- BOTTOM NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="switchTab('nutrition')" id="nav-nutrition">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+    Nutrition
+  </button>
+  <button class="nav-btn" onclick="switchTab('workouts')" id="nav-workouts">
+    <svg viewBox="0 0 24 24"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29l-1.43-1.43z"/></svg>
+    Workouts
+  </button>
+  <button class="nav-btn" onclick="switchTab('history')" id="nav-history">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    History
+  </button>
+  <button class="nav-btn" onclick="switchTab('profile')" id="nav-profile">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.58-7 8-7s8 3 8 7"/></svg>
+    Profile
+  </button>
+</nav>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────
+let currentOffset = 0;
+let deferredPrompt = null;
+
+const GOALS_KEY = 'sc_goals_v1';
+const DATA_KEY  = 'sc_data_v1';
+
+function getGoals() {
+  try { return JSON.parse(localStorage.getItem(GOALS_KEY)) || {}; } catch { return {}; }
+}
+function defaultGoals() { return { protein: 140, fiber: 25, cal: 2100 }; }
+function goals() { return { ...defaultGoals(), ...getGoals() }; }
+
+function getData() {
+  try { return JSON.parse(localStorage.getItem(DATA_KEY)) || {}; } catch { return {}; }
+}
+function setData(d) { localStorage.setItem(DATA_KEY, JSON.stringify(d)); }
+
+function dateKey(offset) {
+  const d = new Date(); d.setDate(d.getDate() + offset);
+  return d.toISOString().split('T')[0];
+}
+function fmtOffset(offset) {
+  if (offset === 0) return 'Today';
+  if (offset === -1) return 'Yesterday';
+  const d = new Date(); d.setDate(d.getDate() + offset);
+  return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+}
+
+// ── INIT ───────────────────────────────────────────────────────
+function init() {
+  // Today pill
+  document.getElementById('today-pill').textContent =
+    new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+
+  // Load saved goals into profile inputs
+  const g = goals();
+  document.getElementById('g-protein').value = g.protein;
+  document.getElementById('g-fiber').value   = g.fiber;
+  document.getElementById('g-cal').value     = g.cal;
+
+  // Week plan
+  buildWeekPlan();
+
+  // Install banner
+  document.getElementById('install-banner').classList.add('show');
+
+  updateDateLabels();
+  renderNutrition();
+  renderWorkouts();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+}
+
+// ── TABS ───────────────────────────────────────────────────────
+function switchTab(name) {
+  ['nutrition','workouts','history','profile'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t===name);
+    document.getElementById('nav-'+t).classList.toggle('active', t===name);
+  });
+  document.getElementById('main-scroll').scrollTop = 0;
+  if (name === 'history') renderHistory();
+}
+
+// ── DATE NAV ───────────────────────────────────────────────────
+function changeDay(d) {
+  currentOffset = Math.min(0, currentOffset + d);
+  updateDateLabels();
+  renderNutrition();
+  renderWorkouts();
+}
+function updateDateLabels() {
+  const l = fmtOffset(currentOffset);
+  document.getElementById('date-label').textContent = l;
+  document.getElementById('date-label-w').textContent = l;
+}
+
+// ── NUTRITION ─────────────────────────────────────────────────
+// USDA FoodData Central — free public API, no key required beyond DEMO_KEY
+const USDA_KEY = 'DEMO_KEY';
+
+function parseIngredients(desc) {
+  return desc.split(/,|\band\b|[+\n;]/)
+    .map(s => s.trim()).filter(s => s.length > 2)
+    .map(s => s.replace(/^\d+(\.\d+)?\s*(cup|cups|oz|g|gram|grams|tbsp|tsp|slice|slices|piece|pieces|serving|servings|half|whole|large|medium|small)?\s*/i, '').trim())
+    .filter(s => s.length > 2);
+}
+
+function guessMultiplier(rawToken) {
+  const t = rawToken.toLowerCase();
+  const gm = t.match(/(\d+\.?\d*)\s*g\b/); if (gm) return { factor: parseFloat(gm[1])/100, unit: gm[1]+'g' };
+  const oz = t.match(/(\d+\.?\d*)\s*oz\b/); if (oz) return { factor: parseFloat(oz[1])*28.35/100, unit: oz[1]+'oz' };
+  const cp = t.match(/(\d+\.?\d*)\s*cup/); if (cp) return { factor: parseFloat(cp[1])*2, unit: cp[1]+' cup' };
+  const sl = t.match(/(\d+)\s*(slice|piece)/); if (sl) return { factor: parseFloat(sl[1])*0.8, unit: sl[1]+' slice(s)' };
+  const nm = t.match(/^(\d+)\s/); if (nm) return { factor: parseFloat(nm[1])*1.2, unit: '×'+nm[1] };
+  return { factor: 1.5, unit: '~150g' };
+}
+
+async function usdaLookup(foodStr) {
+  const url = `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(foodStr)}&dataType=Foundation,SR%20Legacy&pageSize=3&api_key=${USDA_KEY}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('USDA fetch failed');
+  const data = await res.json();
+  const food = (data.foods || [])[0];
+  if (!food) return null;
+  const get = name => (food.foodNutrients?.find(n => n.nutrientName?.toLowerCase().includes(name))?.value || 0);
+  return { name: food.description, protein: get('protein'), fiber: get('fiber'), calories: get('energy') };
+}
+
+async function analyzeMeal() {
+  const desc = document.getElementById('f-desc').value.trim();
+  if (!desc) { document.getElementById('f-desc').focus(); return; }
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled = true;
+  document.getElementById('analysis-result').style.display = 'none';
+
+  let totalProtein = 0, totalFiber = 0, totalCal = 0;
+  const sourceLines = [];
+  const rawParts = desc.split(/,|\band\b|[+\n;]/).map(s => s.trim()).filter(s => s.length > 2);
+  const tokens = parseIngredients(desc);
+
+  try {
+    for (let i = 0; i < Math.min(tokens.length, 6); i++) {
+      btn.textContent = `Looking up ${tokens[i]}…`;
+      const { factor, unit } = guessMultiplier(rawParts[i] || tokens[i]);
+      const result = await usdaLookup(tokens[i]);
+      if (result) {
+        const p = Math.round(result.protein * factor * 10) / 10;
+        const f = Math.round(result.fiber * factor * 10) / 10;
+        const c = Math.round(result.calories * factor);
+        totalProtein += p; totalFiber += f; totalCal += c;
+        sourceLines.push(`${tokens[i]} (${unit}): ${p}g protein, ${f}g fiber, ${c} kcal`);
+      } else {
+        sourceLines.push(`${tokens[i]}: not found, skipped`);
+      }
+      await new Promise(r => setTimeout(r, 250));
+    }
+
+    if (totalCal === 0 && totalProtein === 0) throw new Error('No foods matched');
+
+    document.getElementById('f-protein').value = Math.round(totalProtein);
+    document.getElementById('f-fiber').value   = Math.round(totalFiber);
+    document.getElementById('f-cal').value     = Math.round(totalCal);
+    document.getElementById('f-breakdown').innerHTML =
+      `<strong style="color:var(--accent);font-size:11px;letter-spacing:0.4px">Source: USDA FoodData Central</strong><br><br>` +
+      sourceLines.map(l => `• ${l}`).join('<br>');
+    document.getElementById('analysis-result').style.display = 'block';
+    document.getElementById('f-desc').dataset.mealName = tokens.slice(0,2).join(' + ').slice(0,40);
+
+  } catch(e) {
+    console.error(e);
+    document.getElementById('f-breakdown').innerHTML =
+      `<span style="color:var(--danger)">Couldn't match those foods in the USDA database. Try being more specific (e.g. "chicken breast" not just "protein"), or enter the numbers manually above.</span>`;
+    document.getElementById('f-protein').value = '';
+    document.getElementById('f-fiber').value = '';
+    document.getElementById('f-cal').value = '';
+    document.getElementById('analysis-result').style.display = 'block';
+  }
+
+  btn.textContent = 'Analyze with AI ✦';
+  btn.disabled = false;
+}
+
+function logMeal() {
+  const name = document.getElementById('f-desc').dataset.mealName
+    || document.getElementById('f-desc').value.trim().slice(0,40)
+    || 'Meal';
+  const protein = parseFloat(document.getElementById('f-protein').value)||0;
+  const fiber   = parseFloat(document.getElementById('f-fiber').value)||0;
+  const cal     = parseFloat(document.getElementById('f-cal').value)||0;
+  const key = dateKey(currentOffset);
+  const data = getData();
+  if (!data[key]) data[key] = { meals:[], workouts:[] };
+  data[key].meals.push({
+    id: Date.now(), name, protein, fiber, cal,
+    time: new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})
+  });
+  setData(data);
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-desc').dataset.mealName = '';
+  document.getElementById('analysis-result').style.display = 'none';
+  renderNutrition();
+}
+
+function deleteMeal(id) {
+  const key = dateKey(currentOffset);
+  const data = getData();
+  if (data[key]) data[key].meals = data[key].meals.filter(m=>m.id!==id);
+  setData(data);
+  renderNutrition();
+}
+
+function renderNutrition() {
+  const key = dateKey(currentOffset);
+  const meals = getData()[key]?.meals || [];
+  const g = goals();
+  const totP = meals.reduce((s,m)=>s+m.protein,0);
+  const totF = meals.reduce((s,m)=>s+m.fiber,0);
+  const totC = meals.reduce((s,m)=>s+m.cal,0);
+
+  const pctP = Math.min(100, Math.round(totP/g.protein*100));
+  const pctF = Math.min(100, Math.round(totF/g.fiber*100));
+  const pctC = Math.min(100, Math.round(totC/g.cal*100));
+
+  document.getElementById('mv-protein').textContent = Math.round(totP)+'g';
+  document.getElementById('mg-protein').textContent = 'of '+g.protein+'g';
+  document.getElementById('mp-protein').textContent = pctP+'%';
+  document.getElementById('mc-protein').style.setProperty('--pct', pctP+'%');
+
+  document.getElementById('mv-fiber').textContent = Math.round(totF)+'g';
+  document.getElementById('mg-fiber').textContent = 'of '+g.fiber+'g';
+  document.getElementById('mp-fiber').textContent = pctF+'%';
+  document.getElementById('mc-fiber').style.setProperty('--pct', pctF+'%');
+
+  document.getElementById('mv-cal').textContent = Math.round(totC).toLocaleString();
+  document.getElementById('mg-cal').textContent = 'of '+g.cal.toLocaleString()+' kcal';
+  document.getElementById('mp-cal').textContent = pctC+'%';
+  document.getElementById('mc-cal').style.setProperty('--pct', pctC+'%');
+
+  const list = document.getElementById('meal-list');
+  if (!meals.length) { list.innerHTML='<div class="empty">Nothing logged yet — add your first meal above</div>'; return; }
+  list.innerHTML = meals.map(m=>`
+    <div class="log-item">
+      <div>
+        <div class="log-name">${esc(m.name)}</div>
+        <div class="log-tags">
+          <span class="tag tag-green">${Math.round(m.protein)}g protein</span>
+          <span class="tag tag-teal">${Math.round(m.fiber)}g fiber</span>
+          ${m.cal?`<span class="tag tag-orange">${Math.round(m.cal)} kcal</span>`:''}
+        </div>
+        <div class="log-time">${m.time}</div>
+      </div>
+      <button class="del" onclick="deleteMeal(${m.id})">×</button>
+    </div>`).join('');
+}
+
+// ── WORKOUTS ──────────────────────────────────────────────────
+const typeEmoji = {strength:'💪',yoga:'🧘',cardio:'🏃',walk:'🚶',other:'⚡'};
+const typeTag   = {strength:'tag-green',yoga:'tag-teal',cardio:'tag-orange',walk:'tag-gray',other:'tag-gray'};
+
+function logWorkout() {
+  const name = document.getElementById('w-name').value.trim();
+  if (!name) { document.getElementById('w-name').focus(); return; }
+  const type  = document.getElementById('w-type').value;
+  const dur   = parseInt(document.getElementById('w-dur').value)||0;
+  const steps = parseInt(document.getElementById('w-steps').value)||0;
+  const notes = document.getElementById('w-notes').value.trim();
+  const key = dateKey(currentOffset);
+  const data = getData();
+  if (!data[key]) data[key] = { meals:[], workouts:[] };
+  data[key].workouts.push({
+    id: Date.now(), name, type, dur, steps, notes,
+    time: new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})
+  });
+  if (steps) data[key].steps = steps;
+  setData(data);
+  ['w-name','w-dur','w-steps','w-notes'].forEach(id=>document.getElementById(id).value='');
+  renderWorkouts();
+}
+
+function deleteWorkout(id) {
+  const key = dateKey(currentOffset);
+  const data = getData();
+  if (data[key]) data[key].workouts = data[key].workouts.filter(w=>w.id!==id);
+  setData(data);
+  renderWorkouts();
+}
+
+function renderWorkouts() {
+  const key = dateKey(currentOffset);
+  const dayData = getData()[key] || {};
+  const workouts = dayData.workouts || [];
+  const totalMins = workouts.reduce((s,w)=>s+w.dur,0);
+  const steps = dayData.steps || workouts.reduce((s,w)=>s+(w.steps||0),0);
+
+  document.getElementById('ws-count').textContent = workouts.length;
+  document.getElementById('ws-mins').textContent  = totalMins;
+  document.getElementById('ws-steps').textContent = steps ? steps.toLocaleString() : '—';
+
+  const list = document.getElementById('workout-list');
+  if (!workouts.length) { list.innerHTML='<div class="empty">Nothing logged yet — add your first workout above</div>'; return; }
+  list.innerHTML = workouts.map(w=>`
+    <div class="log-item">
+      <div>
+        <div class="log-name">${typeEmoji[w.type]||'⚡'} ${esc(w.name)}</div>
+        <div class="log-tags">
+          <span class="tag ${typeTag[w.type]||'tag-gray'}">${w.type}</span>
+          ${w.dur?`<span class="tag tag-teal">${w.dur} min</span>`:''}
+          ${w.steps?`<span class="tag tag-gray">${w.steps.toLocaleString()} steps</span>`:''}
+        </div>
+        ${w.notes?`<div class="log-time">${esc(w.notes)}</div>`:''}
+        <div class="log-time">${w.time}</div>
+      </div>
+      <button class="del" onclick="deleteWorkout(${w.id})">×</button>
+    </div>`).join('');
+}
+
+// ── HISTORY ───────────────────────────────────────────────────
+function renderHistory() {
+  const g = goals();
+  const days = Array.from({length:7},(_,i)=>{
+    const d = new Date(); d.setDate(d.getDate()-6+i);
+    return { key: d.toISOString().split('T')[0], label: d.toLocaleDateString('en-US',{weekday:'short'}) };
+  });
+  const data = getData();
+
+  const proteins  = days.map(d=>(data[d.key]?.meals||[]).reduce((s,m)=>s+m.protein,0));
+  const fibers    = days.map(d=>(data[d.key]?.meals||[]).reduce((s,m)=>s+m.fiber,0));
+  const woMins    = days.map(d=>(data[d.key]?.workouts||[]).reduce((s,w)=>s+w.dur,0));
+  const labels    = days.map(d=>d.label);
+
+  renderMiniChart('chart-protein', labels, proteins, '#c8f060', g.protein);
+  renderMiniChart('chart-fiber',   labels, fibers,   '#8be8c4', g.fiber);
+  renderMiniChart('chart-workouts',labels, woMins,   '#f0a060', 60);
+}
+
+function renderMiniChart(id, labels, vals, color, goal) {
+  const max = Math.max(...vals, goal, 1);
+  const el = document.getElementById(id);
+  el.innerHTML = `
+    <div class="mini-bars">
+      ${vals.map((v,i)=>`
+        <div class="mini-bar-wrap">
+          <div style="flex:1;display:flex;align-items:flex-end">
+            <div class="mini-bar" style="background:${color};opacity:${v>0?1:0.15};height:${Math.round(v/max*100)}px"></div>
+          </div>
+          <div class="mini-bar-day">${labels[i]}</div>
+        </div>`).join('')}
+    </div>
+    <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">
+      <span>Goal: ${goal}</span>
+      <span>Avg: ${Math.round(vals.reduce((a,b)=>a+b,0)/vals.length)}</span>
+    </div>`;
+}
+
+// ── GOALS ─────────────────────────────────────────────────────
+function saveGoals() {
+  const g = {
+    protein: parseInt(document.getElementById('g-protein').value)||140,
+    fiber:   parseInt(document.getElementById('g-fiber').value)||25,
+    cal:     parseInt(document.getElementById('g-cal').value)||2100
+  };
+  localStorage.setItem(GOALS_KEY, JSON.stringify(g));
+  renderNutrition();
+}
+
+// ── WEEK PLAN ─────────────────────────────────────────────────
+function buildWeekPlan() {
+  const plan = [
+    {label:'Mon',type:'strength',emoji:'💪'},
+    {label:'Tue',type:'yoga',emoji:'🧘'},
+    {label:'Wed',type:'cardio',emoji:'🏃'},
+    {label:'Thu',type:'strength',emoji:'💪'},
+    {label:'Fri',type:'yoga',emoji:'🧘'},
+    {label:'Sat',type:'rest',emoji:'🌿'},
+    {label:'Sun',type:'rest',emoji:'🌿'}
+  ];
+  document.getElementById('week-plan').innerHTML = plan.map(d=>`
+    <div class="day-dot">
+      <div class="day-dot-circle ${d.type}">${d.emoji}</div>
+      <div class="day-dot-lbl">${d.label}</div>
+    </div>`).join('');
+}
+
+// ── INSTALL ───────────────────────────────────────────────────
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  const btn = document.getElementById('install-btn');
+  btn.style.display = 'block';
+});
+function triggerInstall() {
+  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+}
+
+// ── CLEAR ─────────────────────────────────────────────────────
+function clearAllData() {
+  if (confirm('Delete all logged meals and workouts? This cannot be undone.')) {
+    localStorage.removeItem(DATA_KEY);
+    renderNutrition(); renderWorkouts();
+    if (document.getElementById('tab-history').classList.contains('active')) renderHistory();
+  }
+}
+
+// ── UTILS ─────────────────────────────────────────────────────
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+init();
+</script>
+</body>
+</html>
